@@ -1,17 +1,13 @@
-import { Injectable } from "@nestjs/common";
-import { ConfigOptionsI } from "src/config/config.interface";
+import { Inject, Injectable } from '@nestjs/common';
 
+import { FOO_CONFIG } from './foo-constants';
+import { FooConfig } from './foo.interface';
 
 @Injectable()
 export class FooService {
+  constructor(@Inject(FOO_CONFIG) readonly config: FooConfig) {}
 
-    private readonly config: ConfigOptionsI;
-
-    constructor(options: ConfigOptionsI){
-        this.config = options;
-    }
-
-    getInfo(){
-        return `FooService from DynamicModule name ${this.config.name}`;
-    }
+  getInfo() {
+    return `FooService from DynamicModule name ${this.config.name}`;
+  }
 }

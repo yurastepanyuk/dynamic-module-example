@@ -3,16 +3,15 @@ import { FooService } from './lib/foo/foo.service';
 
 @Injectable()
 export class AppService {
-
   constructor(
-    @Inject('REDIS_1') private readonly redis1: FooService,
-    @Inject('REDIS_2') private readonly redis2: FooService,
+    @Inject('FOO_1') private readonly foo1: FooService,
+    @Inject('FOO_2') private readonly foo2: FooService,
   ) {}
 
   getHello(): string {
-    console.log('redis1.getInfo()' + this.redis1.getInfo());
-    console.log('redis2.getInfo()' + this.redis2.getInfo());
-    
+    console.log('foo1.getInfo()' + this.foo1.getInfo());
+    console.log('foo2.getInfo()' + this.foo2.getInfo());
+
     return 'Hello World!';
   }
 }

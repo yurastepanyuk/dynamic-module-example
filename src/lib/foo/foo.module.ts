@@ -1,46 +1,42 @@
-import { Module } from "@nestjs/common";
-import { ConfigOptionsI } from "src/config/config.interface";
-import { FooService } from "./foo.service";
+import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { FooConfigAsync } from 'src/lib/foo/foo.interface';
+import { FOO_CONFIG } from './foo-constants';
+import { FooService } from './foo.service';
 
 @Module({})
 export class FooModule {
-    static forRoot(options: ConfigOptionsI) {
-        const nameProvider = options.name;
-        return {
-            module: FooModule,
-            providers: [
-                {
-                    provide: nameProvider,
-                    useFactory: () => new FooService(options),
-                }
-            ],
-            exports: [nameProvider],
-        }
+  static forRootAsync(options: FooConfigAsync): DynamicModule {
+    return {
+      module: FooModule,
+      imports: options.imports,
+      providers: [this.createConfigProvider(options), FooService],
+      exports: [FooService],
+    };
+  }
+
+  private static createConfigProvider(options: FooConfigAsync): Provider {
+    if (options?.useFactory) {
+      return {
+        provide: FOO_CONFIG,
+        inject: options.inject,
+        useFactory: options.useFactory,
+      };
     }
+
+    if (options?.useClass) {
+      return {
+        provide: FOO_CONFIG,
+        useClass: options.useClass,
+      };
+    }
+
+    if (options?.useExisting) {
+      return {
+        provide: FOO_CONFIG,
+        useExisting: options.useExisting,
+      };
+    }
+
+    throw new Error('Invalid configuration');
+  }
 }
-
-
-// import { Module, DynamicModule } from '@nestjs/common';
-// import { FooService } from './foo.service';
-// import { redis1Config } from '../redis1.config';
-// import { redis2Config } from '../redis2.config';
-
-// @Module({})
-// export class FooModule {
-//   static forRoot(options: { redis1: any; redis2: any }): DynamicModule {
-//     return {
-//       module: FooModule,
-//       providers: [
-//         {
-//           provide: 'REDIS1',
-//           useFactory: () => new FooService(options.redis1.name),
-//         },
-//         {
-//           provide: 'REDIS2',
-//           useFactory: () => new FooService(options.redis2.name),
-//         },
-//       ],
-//       exports: ['REDIS1', 'REDIS2'],
-//     };
-//   }
-// }
